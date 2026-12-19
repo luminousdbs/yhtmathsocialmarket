@@ -468,6 +468,7 @@ def show_receipt_dialog(receipt):
             height=280,
             key="receipt_dialog_text",
         )
+    st.info("완성한 영수증을 선생님께 공유해 주세요.")
     st.download_button(
         "영수증 HTML 파일 내려받기",
         data=make_printable_receipt(receipt),
