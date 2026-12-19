@@ -93,10 +93,94 @@ st.markdown(
         box-shadow: 0 12px 40px #4c17175c !important; text-align: center;
         font-size: 1.25rem !important; font-weight: 800 !important;
       }
-      .product-photo {
-        display: grid; place-items: center; height: 110px; margin: .25rem 0 .7rem;
-        border: 2px solid #ffffff; border-radius: 18px; font-size: 4.3rem;
-        box-shadow: inset 0 0 0 1px #70421b18;
+      .product-options {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+        margin: .1rem 0 .45rem;
+      }
+      .product-option {
+        position: relative; display: grid; place-items: center; gap: 2px;
+        min-height: 84px; border-radius: 12px;
+      }
+      .product-option.single {
+        border: 1px solid #fff; box-shadow: inset 0 0 0 1px #70421b18;
+      }
+      .product-option.bundle {
+        border: 2px solid #b77c33;
+        background: repeating-linear-gradient(135deg, #f3d28b 0 9px, #e8bd68 9px 18px);
+        box-shadow: inset 0 0 0 1px #fff8;
+      }
+      .product-option.bundle::before {
+        position: absolute; inset: 0 40%; content: "";
+        border-right: 1px solid #b77c33; border-left: 1px solid #b77c33;
+        background: #fff3;
+      }
+      .product-emoji { z-index: 1; font-size: 1.8rem; line-height: 1; }
+      .bundle-items {
+        z-index: 1; display: grid; justify-items: center; align-items: center;
+        width: 82%; font-size: .95rem; line-height: 1;
+      }
+      .product-option-label {
+        z-index: 1; padding: 1px 5px; border-radius: 7px;
+        background: #fffdf0e8; color: #573616; font-size: .65rem;
+        font-weight: 750; line-height: 1.25;
+      }
+      .product-price {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+        margin: .25rem 0 .45rem; padding: 5px;
+        border: 1px solid #8a5a21; border-radius: 9px;
+        background: #fff; color: #26170c;
+      }
+      .product-price div {
+        display: flex; flex-direction: column; align-items: center;
+        gap: 2px; padding: 4px; border-radius: 6px; background: #fff4d8;
+      }
+      .product-price span { color: #603e20; font-size: .72rem; font-weight: 700; }
+      .product-price strong { color: #26170c; font-size: .95rem; font-weight: 850; }
+      .cart-unit-price {
+        display: flex; justify-content: space-between; align-items: center;
+        margin: .25rem 0 .45rem; padding: 8px 10px;
+        border: 1px solid #8a5a21; border-radius: 9px; background: #fff;
+      }
+      .cart-unit-price span { color: #603e20; font-size: .8rem; font-weight: 700; }
+      .cart-unit-price strong { color: #26170c; font-size: 1rem; font-weight: 850; }
+      .savings-card {
+        display: flex; align-items: center; gap: 16px; max-width: 620px;
+        margin: 1rem 0; padding: 14px 18px; border: 2px solid #72a879;
+        border-radius: 18px; background: #f0fff1; color: #244b2c;
+      }
+      .savings-wallet { position: relative; flex: 0 0 124px; height: 90px; }
+      .wallet-body {
+        position: absolute; left: 5px; bottom: 4px; width: 106px; height: 64px;
+        border: 3px solid #87561f; border-radius: 14px;
+        background: #e6ad52; box-shadow: inset 0 5px 0 #f3cb7c;
+      }
+      .saving-bill {
+        position: absolute; z-index: 2; top: 0; left: 25px; display: grid;
+        place-items: center; width: 72px; height: 32px; box-sizing: border-box;
+        border: 2px solid #37894d; border-radius: 5px; background: #a9e3ad;
+        color: #205b32; font-size: .85rem; font-weight: 850;
+        animation: deposit-money 1.6s cubic-bezier(.2, .75, .3, 1) forwards;
+      }
+      .wallet-front {
+        position: absolute; z-index: 3; left: 5px; bottom: 4px;
+        width: 106px; height: 32px; box-sizing: border-box;
+        border: 3px solid #87561f; border-top-width: 4px;
+        border-radius: 5px 5px 12px 12px; background: #d7953d;
+      }
+      .wallet-clasp {
+        position: absolute; z-index: 4; left: 49px; bottom: 14px;
+        width: 20px; height: 12px; border: 2px solid #87561f;
+        border-radius: 5px; background: #f5d477;
+      }
+      .savings-card h3 { margin: 0 0 5px; color: #244b2c; }
+      .savings-card p { margin: 0; color: #244b2c; }
+      @keyframes deposit-money {
+        0% { transform: translateY(-4px) rotate(-5deg); opacity: 1; }
+        75% { transform: translateY(52px) rotate(0); opacity: 1; }
+        100% { transform: translateY(58px); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .saving-bill { animation: none; top: 22px; opacity: 1; }
       }
       div[data-testid="stVerticalBlockBorderWrapper"] {
         background-color: #fffdf8;
@@ -282,7 +366,7 @@ def make_receipt(cart, total, opportunity_cost, student_name):
             "-" * 30,
             f"구매한 물건 합계: {won(total)}",
             f"처음 예산: {won(BUDGET)}",
-            f"남은 예산: {won(BUDGET - total)}",
+            f"저축한 돈: {won(BUDGET - total)}",
             f"낸 돈: {won(CASH_TO_PAY)}",
             f"거스름돈: {won(CASH_TO_PAY - total)}",
         ]
@@ -303,7 +387,7 @@ def make_receipt_illustration(receipt):
     for line in lines[1:]:
         if line.startswith("-"):
             receipt_rows.append('<div class="receipt-perforation"></div>')
-        elif line.startswith(("구매한 물건 합계:", "거스름돈:")):
+        elif line.startswith(("구매한 물건 합계:", "저축한 돈:", "거스름돈:")):
             receipt_rows.append(
                 f'<p class="receipt-total">{html.escape(line)}</p>'
             )
@@ -394,7 +478,7 @@ def show_receipt_dialog(receipt):
     st.caption("HTML 파일을 브라우저에서 열어 영수증을 확인하거나 인쇄하세요.")
 
 
-def render_cart(cart, student_name, editable=True, show_subtotals=False):
+def render_cart(cart, student_name, editable=True, show_prices=False):
     st.markdown(
         f'<h3>🧺 {html.escape(student_name)}의 장바구니</h3>',
         unsafe_allow_html=True,
@@ -412,8 +496,13 @@ def render_cart(cart, student_name, editable=True, show_subtotals=False):
                 f"낱개 {counts['single']}개 + 묶음 {counts['bundle']}개 "
                 f"({item['bundle_size']}개씩) = {units}개"
             )
-            if show_subtotals:
-                st.write(won(item["price"] * units))
+            if show_prices:
+                st.markdown(
+                    f'<div class="cart-unit-price">'
+                    f'<span>낱개 가격</span>'
+                    f'<strong>{won(item["price"])} / 개</strong></div>',
+                    unsafe_allow_html=True,
+                )
             if editable:
                 remove_cols = st.columns(2)
                 if counts["single"]:
@@ -482,7 +571,7 @@ if st.session_state.game_phase == "intro":
         )
         st.info(
             f"쓸 수 있는 돈은 최대 **{won(BUDGET)}**이에요. "
-            "꼭 전부 쓸 필요는 없어요! 남은 돈은 그대로 가지고 있어도 됩니다."
+            "예산 안에서 상품을 고르면 되고, 꼭 딱 맞출 필요는 없어요."
         )
 
     st.markdown("### 🗺️ 게임은 이렇게 진행돼요")
@@ -490,8 +579,8 @@ if st.session_state.game_phase == "intro":
     with intro_columns[0]:
         st.markdown("**1. 시장 구경하기**")
         st.write(
-            "상품을 낱개나 묶음으로 장바구니에 담아요. 묶음 가격은 "
-            "낱개 가격과 개수를 곱해 직접 계산해요."
+            f"상품을 낱개나 묶음으로 담아 {won(BUDGET)} 예산 안에서 골라요. "
+            "묶음 가격은 낱개 가격과 개수를 곱해 직접 계산해요."
         )
         st.markdown("**2. 합계 계산하기**")
         st.write(
@@ -542,97 +631,118 @@ else:
             f"**{won(CASH_TO_PAY)}**을 낼 거예요."
         )
         st.info(
-            "예산을 전부 쓸 필요는 없어요. 상품을 고르고, "
-            "합계와 거스름돈을 직접 계산해 보세요!"
+            f"쓸 수 있는 돈은 최대 {won(BUDGET)}이에요. "
+            "꼭 예산을 딱 맞출 필요는 없어요. 상품을 고르고 합계와 거스름돈을 직접 계산해 보세요!"
         )
 
 if st.session_state.game_phase == "shopping":
     student_name = st.session_state.student_name
-    st.header(f"🎯 퀘스트 1: {student_name}의 장바구니 합계를 맞혀라!")
     cart = st.session_state.cart
     total = cart_total(cart)
-    selected_items = [
-        item for item in ITEMS if item_units(item, cart[item["id"]]) > 0
-    ]
-
-    with st.container(border=True):
-        st.markdown("### 🧮 먼저 합계를 계산해 보세요")
-        st.caption(
-            "상품을 고른 다음 낱개 가격과 수량을 더해 합계를 입력하세요. "
-            "정답을 맞히기 전에는 총액을 공개하지 않아요."
-        )
-        if not selected_items:
-            st.info("아래 시장에서 상품을 하나 이상 장바구니에 담아 주세요.")
-        elif total > BUDGET:
-            st.caption("장바구니를 예산 안으로 조정한 뒤 합계를 입력해 주세요.")
-        else:
-            with st.form("total_form"):
-                total_answer = st.number_input(
-                    "내가 계산한 합계 (원)",
-                    min_value=0,
-                    max_value=BUDGET * 10,
-                    step=100,
-                    key="total_answer",
-                )
-                total_submitted = st.form_submit_button("합계 정답 확인")
-
-            if total_submitted:
-                if total_answer != total:
-                    st.error("아직 정답이 아니에요. 상품 가격과 수량을 다시 계산해 보세요.")
-                else:
-                    st.session_state.saved_cart = {
-                        item["id"]: cart[item["id"]].copy() for item in ITEMS
-                    }
-                    st.session_state.game_phase = "total_success"
-                    st.rerun()
-
     st.header("🛍️ 시장에서 상품을 골라요")
-    market_col, cart_col = st.columns([1.8, 1])
-    with market_col:
-        st.markdown(
-            '<div class="market-banner"><b>🏪 싱싱가게 · 문구가게 · 놀이가게</b>'
-            "</div>",
-            unsafe_allow_html=True,
-        )
-        product_columns = st.columns(2)
-        for index, item in enumerate(ITEMS):
-            with product_columns[index % 2]:
-                with st.container(border=True):
-                    st.markdown(
-                        f'<div class="product-photo" style="background:{item["color"]}" '
-                        f'role="img" aria-label="{item["name"]} 그림">'
-                        f'{item["emoji"]}</div>',
-                        unsafe_allow_html=True,
-                    )
-                    st.markdown(f"#### {item['name']}")
-                    st.write(f"낱개 가격: **{won(item['price'])} / 개**")
-                    st.caption(
-                        f"묶음: {item['bundle_size']}개 "
-                        "(묶음 가격은 직접 계산해요!)"
-                    )
-                    single_col, bundle_col = st.columns(2)
-                    single_col.button(
-                        f"{item['emoji']} 낱개 담기",
-                        key=f"add_single_{item['id']}",
-                        on_click=add_to_cart,
-                        args=(item["id"], "single"),
-                        use_container_width=True,
-                    )
-                    bundle_col.button(
-                        f"📦 묶음 담기",
-                        key=f"add_bundle_{item['id']}",
-                        on_click=add_to_cart,
-                        args=(item["id"], "bundle"),
-                        use_container_width=True,
-                    )
+    st.markdown(
+        '<div class="market-banner"><b>🏪 싱싱가게 · 문구가게 · 놀이가게</b>'
+        "　낱개 그림과 상자에 담긴 묶음 그림을 비교해 골라 보세요.</div>",
+        unsafe_allow_html=True,
+    )
+    product_columns = st.columns(4)
+    for index, item in enumerate(ITEMS):
+        with product_columns[index % 4]:
+            with st.container(border=True):
+                bundle_icons = "".join(
+                    f'<span>{item["emoji"]}</span>'
+                    for _ in range(item["bundle_size"])
+                )
+                st.markdown(
+                    f'<div class="product-options">'
+                    f'<div class="product-option single" '
+                    f'style="background:{item["color"]}" role="img" '
+                    f'aria-label="{item["name"]} 낱개 그림">'
+                    f'<span class="product-emoji">{item["emoji"]}</span>'
+                    '<span class="product-option-label">낱개 1개</span></div>'
+                    f'<div class="product-option bundle" role="img" '
+                    f'aria-label="{item["name"]} {item["bundle_size"]}개 묶음 그림">'
+                    f'<span class="bundle-items" aria-hidden="true" '
+                    f'style="grid-template-columns:repeat('
+                    f'{min(item["bundle_size"], 4)}, 1fr)">{bundle_icons}</span>'
+                    f'<span class="product-option-label">묶음 ×{item["bundle_size"]}</span>'
+                    "</div></div>",
+                    unsafe_allow_html=True,
+                )
+                st.markdown(f"**{item['name']}**")
+                st.markdown(
+                    f'<div class="product-price">'
+                    f'<div><span>낱개 가격</span>'
+                    f'<strong>{won(item["price"])} / 개</strong></div>'
+                    f'<div><span>묶음 수량</span>'
+                    f'<strong>{item["bundle_size"]}개</strong></div></div>',
+                    unsafe_allow_html=True,
+                )
+                single_col, bundle_col = st.columns(2)
+                single_col.button(
+                    "+ 낱개",
+                    key=f"add_single_{item['id']}",
+                    on_click=add_to_cart,
+                    args=(item["id"], "single"),
+                    use_container_width=True,
+                )
+                bundle_col.button(
+                    "+ 묶음",
+                    key=f"add_bundle_{item['id']}",
+                    on_click=add_to_cart,
+                    args=(item["id"], "bundle"),
+                    use_container_width=True,
+                )
 
+    cart_col, calculation_col = st.columns([1.3, 1])
     with cart_col:
-        render_cart(cart, student_name)
-        if total <= BUDGET:
-            st.caption(
-                f"쓸 수 있는 예산은 {won(BUDGET)}이에요. "
-                "상품별 가격과 수량을 보고 직접 더해 보세요."
+        render_cart(cart, student_name, show_prices=True)
+        if total > BUDGET:
+            st.warning(
+                f"예산을 {won(total - BUDGET)} 넘었어요. 장바구니에서 상품을 빼 주세요."
             )
+        else:
+            st.caption(
+                f"{won(BUDGET)} 예산 안에서 골라 보세요. "
+                "예산을 꼭 딱 맞출 필요는 없어요."
+            )
+
+    with calculation_col:
+        st.header(f"🎯 퀘스트 1: {student_name}의 합계 계산")
+        with st.container(border=True):
+            st.markdown("### 🧮 합계를 계산해 보세요")
+            st.caption(
+                "장바구니의 낱개 가격과 수량을 이용해 합계를 입력하세요. "
+                "정답을 맞히기 전에는 "
+                "총액을 공개하지 않아요."
+            )
+            selected_items = [
+                item for item in ITEMS if item_units(item, cart[item["id"]]) > 0
+            ]
+            if not selected_items:
+                st.info("먼저 시장에서 상품을 하나 이상 골라 주세요.")
+            elif total > BUDGET:
+                st.caption("장바구니를 예산 안으로 조정한 뒤 합계를 입력해 주세요.")
+            else:
+                with st.form("total_form"):
+                    total_answer = st.number_input(
+                        "내가 계산한 합계 (원)",
+                        min_value=0,
+                        max_value=BUDGET * 10,
+                        step=100,
+                        key="total_answer",
+                    )
+                    total_submitted = st.form_submit_button("합계 정답 확인")
+
+                if total_submitted:
+                    if total_answer != total:
+                        st.error("아직 정답이 아니에요. 상품 가격과 수량을 다시 계산해 보세요.")
+                    else:
+                        st.session_state.saved_cart = {
+                            item["id"]: cart[item["id"]].copy() for item in ITEMS
+                        }
+                        st.session_state.game_phase = "total_success"
+                        st.rerun()
 
 elif st.session_state.game_phase == "total_success":
     student_name = st.session_state.student_name
@@ -658,9 +768,23 @@ elif st.session_state.game_phase == "opportunity":
     st.success(f"합계 정답 확인 완료: {won(total)}")
     st.markdown("### 💡 기회비용이란?")
     st.info(
-        "하나를 선택하면서 포기한 것 중 **가장 아쉬운 대안**이에요. "
-        "예산이 한정되어 있으면 사고 싶은 것을 모두 살 수 없어서 "
-        "무엇을 고를지 생각해야 해요."
+        "하나를 선택하면서 포기한 것 중 **가장 아쉬운 하나의 가치**가 "
+        "기회비용이에요. 포기한 물건을 모두 더한 값이 아니라, "
+        "그중 가장 갖고 싶었던 하나를 생각해요."
+    )
+    st.markdown("#### 🍢 예를 들어 볼까요?")
+    st.write(
+        "1,000원으로 맛있는 떡볶이를 사 먹으면 같은 돈으로 살 수 있었던 "
+        "딱지나 학용품은 포기해야 해요. 그중 내가 가장 갖고 싶었던 딱지의 "
+        "가치가 떡볶이를 선택하면서 생긴 기회비용이에요."
+    )
+    st.markdown("#### 🌱 기회비용을 생각하면 좋은 점")
+    st.markdown(
+        "- **충동구매와 후회를 줄일 수 있어요.** 물건을 고르기 전에 "
+        "“이걸 사면 내가 제일 갖고 싶던 것을 못 사도 괜찮을까?” 하고 "
+        "한 번 더 생각하게 돼요.\n"
+        "- **나에게 중요한 것을 알 수 있어요.** 남들이 산다고 따라 사기보다, "
+        "내가 포기하는 것보다 더 큰 기쁨을 주는 물건을 고를 수 있어요."
     )
     st.markdown("#### 내가 고른 상품을 다시 살펴봐요")
     render_cart(cart, student_name, editable=False)
@@ -747,11 +871,31 @@ elif st.session_state.game_phase == "complete":
         f"합계 {won(total)}과 거스름돈 {won(CASH_TO_PAY - total)}을 "
         "모두 맞혔어요!"
     )
+    savings = BUDGET - total
+    if savings:
+        st.markdown(
+            f'<div class="savings-card">'
+            f'<div class="savings-wallet" role="img" '
+            f'aria-label="{won(savings)}이 지갑에 들어가는 그림">'
+            '<div class="wallet-body"></div>'
+            f'<div class="saving-bill">{won(savings)}</div>'
+            '<div class="wallet-front"></div>'
+            '<div class="wallet-clasp"></div></div>'
+            '<div><h3>저축 완료!</h3>'
+            f'<p><strong>{won(savings)}</strong>이 지갑에 저축되었어요.</p></div>'
+            '</div>',
+            unsafe_allow_html=True,
+        )
+    else:
+        st.info("예산을 모두 사용했어요. 이번에는 저축한 돈이 없어요.")
     st.markdown("### 🧺 나의 장바구니")
-    render_cart(cart, student_name, editable=False, show_subtotals=True)
+    render_cart(cart, student_name, editable=False, show_prices=True)
     st.markdown("### 🔎 나의 소비 분석")
     st.write(f"- 처음 예산 {won(BUDGET)} 중 {won(total)}을 썼어요.")
-    st.write(f"- 사고 남은 예산은 **{won(BUDGET - total)}**이에요.")
+    if savings:
+        st.write(f"- 남은 거스름돈 **{won(savings)}**은 저축했어요.")
+    else:
+        st.write("- 남은 돈이 없어 저축한 돈은 없어요.")
     if opportunity_cost:
         forgone_item = ITEMS_BY_NAME[opportunity_cost]
         st.write(
@@ -759,9 +903,8 @@ elif st.session_state.game_phase == "complete":
             f"**{opportunity_cost}**({won(forgone_item['price'])} / 개)예요."
         )
     st.info(
-        "**기회비용**은 하나를 선택해서 다른 것을 포기할 때, "
-        "포기한 것 중 가장 아쉬운 대안이에요. "
-        "예산이 한정되어 있어서 무엇을 살지 고르는 순간 기회비용이 생겨요."
+        "오늘 시장 게임은 끝났지만, 다음에 물건을 살 때도 생각해 보세요. "
+        "**“내가 지금 포기하는 기회비용보다 이 물건이 더 가치가 있을까?”**"
     )
     if st.button("🧾 영수증 확인하기", type="primary"):
         show_receipt_dialog(receipt)
